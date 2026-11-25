@@ -1,0 +1,45 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  avatar    String?
+  createdAt DateTime @default(now())
+  senders   Sender[]
+}
+
+model Sender {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?
+  hourlyLimit Int    @default(100)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  emails    Email[]
+}
+
+model Email {
+  id            String   @id @default(uuid())
+  recipient     String
+  subject       String
+  body          String   @db.Text
+  scheduledAt   DateTime
+  sentAt        DateTime?
+  status        String   @default("SCHEDULED")
+  idempotencyKey String  @unique
+  senderId      String
+  sender        Sender   @relation(fields: [senderId], references: [id])
+  createdAt     DateTime @default(now())
+
+  @@index([status, scheduledAt])
+  @@index([recipient])
+}
