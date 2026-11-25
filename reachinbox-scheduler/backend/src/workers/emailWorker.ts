@@ -4,6 +4,7 @@ import { connection } from '../config/redis';
 import { prisma } from '../config/db';
 import { sendEmail } from '../services/mailer';
 import { sendSlackNotification } from '../services/slackNotifier';
+import { indexEmail } from "../services/emailIndexer";
 
 const concurrency = Number(process.env.WORKER_CONCURRENCY || 5);
 
